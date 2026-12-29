@@ -1,0 +1,1 @@
+{"name":"connect-social-feed-demo","version":"1.0.0","private":true,"description":"Responsive social feed learning project using vanilla JavaScript","scripts":{"test":"node --test"},"engines":{"node":">=18"}}
