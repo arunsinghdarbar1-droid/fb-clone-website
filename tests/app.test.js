@@ -1,0 +1,8 @@
+const test=require("node:test"),assert=require("node:assert/strict");const{normalisePost,filterPosts,toggleLike,loadPosts,KEY}=require("../app.js");const base={id:"p1",author:"Arun",text:"  Learning JavaScript  ",createdAt:"2026-12-28T10:00:00.000Z",likes:2,liked:false,comments:[]};
+test("normalisePost trims text and clamps invalid likes",()=>{const p=normalisePost({...base,text:" hello ",likes:-1});assert.equal(p.text,"hello");assert.equal(p.likes,0);});
+test("normalisePost rejects invalid and empty records",()=>{assert.equal(normalisePost(null),null);assert.equal(normalisePost({...base,text:"  "}),null);});
+test("filterPosts searches author and text case-insensitively",()=>{const posts=[normalisePost(base),normalisePost({...base,id:"p2",author:"Maya",text:"Design systems"})];assert.deepEqual(filterPosts(posts,"JAVASCRIPT").map(p=>p.id),["p1"]);assert.deepEqual(filterPosts(posts,"maya").map(p=>p.id),["p2"]);});
+test("liked filter returns only liked posts",()=>{const posts=[normalisePost(base),normalisePost({...base,id:"p2",liked:true})];assert.deepEqual(filterPosts(posts,"","liked").map(p=>p.id),["p2"]);});
+test("toggleLike keeps count consistent on like and unlike",()=>{const liked=toggleLike(normalisePost(base));assert.equal(liked.likes,3);assert.equal(toggleLike(liked).likes,2);});
+test("loadPosts recovers from malformed JSON",()=>{assert.equal(loadPosts({getItem:k=>k===KEY?"not-json":null}).length,2);});
+test("loadPosts filters invalid saved records",()=>{const p=loadPosts({getItem:()=>JSON.stringify([base,null,{...base,id:"p2",text:""}])});assert.equal(p.length,1);assert.equal(p[0].text,"Learning JavaScript");});
